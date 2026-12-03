@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WareTwin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="login-root" hidden></div>
+
+  <div class="app" id="app">
+    <aside class="side">
+      <div class="brand">
+                <div><b>WareTwin</b><span>Chennai hub</span></div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-foot">
+        <b>Suresh Iyer</b>
+        <span class="small" style="color:#BFAE9E">Manager</span><br>
+        <button id="signout">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="seg" id="whseg" role="group" aria-label="Warehouse">
+          <button data-w="1" aria-pressed="true">Warehouse 1</button>
+          <button data-w="2" aria-pressed="false">Warehouse 2</button>
+        </div>
+        <span class="shiftinfo">Day shift, 08:00 to 17:00</span>
+        <span class="grow"></span>
+        <span class="clock" id="clock">10:42:00</span>
+      </header>
+      <main class="page" id="page"></main>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/OrbitControls.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/warehouse3d.js"></script>
+  <script src="js/view-map.js"></script>
+  <script src="js/view-ops.js"></script>
+  <script src="js/view-plan.js"></script>
+  <script src="js/view-sys.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

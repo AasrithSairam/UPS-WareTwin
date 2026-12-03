@@ -1,0 +1,8 @@
+.claude/
+data/
+docs/WareTwin_Blueprint.md
+*.log
+*.err
+~$*
+.DS_Store
+Thumbs.db

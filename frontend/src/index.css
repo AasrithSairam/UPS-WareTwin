@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #eceff1;
+  --panel: #ffffff;
+  --line: #d6dce1;
+  --ink: #17212b;
+  --muted: #5b6773;
+  --brown: #14202b;
+  --amber: #f4c20d;
+  --ok: #2f7d4f;
+  --bad: #b3372e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 'Manrope', 'Segoe UI', system-ui, sans-serif;
+}
+
+button, input, select { font: inherit; color: inherit; }
