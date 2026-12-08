@@ -7,3 +7,5 @@ _removed/
 ~$*
 .DS_Store
 Thumbs.db
+
+!frontend/src/data/
