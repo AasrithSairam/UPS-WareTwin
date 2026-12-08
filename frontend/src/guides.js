@@ -29,15 +29,15 @@ export const GUIDES = {
     steps: ['Pace shows who is quicker or slower than expected.', 'The drain bar shows tiredness. Red needs rest.', 'Press Tea or Lunch when someone starts a break.'],
     more: 'Pace compares real time with expected time for the same job. It needs several finished jobs.',
   },
-  tracker: {
-    what: 'Expected time against real time.',
-    steps: ['Choose a time range.', 'Look for jobs where the two are far apart.'],
-    more: 'If they are far apart often, learn again on the Data and model screen.',
-  },
   tomorrow: {
     what: 'Rehearse the next working day.',
     steps: ['Read the four cards at the top.', 'Add a rush from one company to test a busy day.', 'Press Show details to see where jobs get stuck.'],
     more: 'Nothing is saved. Both ways get the same jobs. On a light day they look alike.',
+  },
+  forecast: {
+    what: 'See how many orders are coming and plan the shelves.',
+    steps: ['Read the four cards at the top.', 'Pick a company to see its months.', 'Read the storage advice and move boxes before the busy month.'],
+    more: 'The history is sample data. The prediction learns the yearly pattern and the growth from it.',
   },
   demand: {
     what: 'Why more boxes may come, and how many.',
@@ -49,11 +49,6 @@ export const GUIDES = {
     steps: ['Type what is coming, how many boxes, and when.', 'Press the button and read the Room and Workers cards.', 'Click an option to see its cost, then save the plan.'],
     more: 'Money amounts are in rupees and start as guesses. Replace them with your real costs.',
   },
-  model: {
-    what: 'Where WareTwin learns job times.',
-    steps: ['Create sample data if the warehouse is new.', 'Press "Learn from past jobs".', 'Try it: pick a box and a truck.'],
-    more: 'It is tested on the newest jobs it has not seen. Sample jobs are marked and can be deleted.',
-  },
   setup: {
     what: 'Describe your warehouse here.',
     steps: ['Add floors, then shelves named A, B, C.', 'Add boxes, trucks and workers.', 'Give a worker a login so they can use the phone.'],
@@ -63,10 +58,5 @@ export const GUIDES = {
     what: 'The exact past jobs the system learned from.',
     steps: ['Filter by worker or day.', 'Compare expected time with actual time.', 'Press Download to get every row.'],
     more: 'These are generated sample jobs. Real taps appear on the Jobs screen.',
-  },
-  settings: {
-    what: 'The rules behind tiredness and Smart pick.',
-    steps: ['Change a number only if your warehouse differs.', 'Press Save.', 'Press Reset to go back.'],
-    more: 'These are starting assumptions, not facts about your warehouse.',
   },
 }

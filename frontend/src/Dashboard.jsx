@@ -78,7 +78,6 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="pick">
-          <button className="btn" onClick={() => go('jobs')}>New job</button>
           <button className="btn alt" onClick={() => go('map')}>Open the map</button>
         </div>
       </div>

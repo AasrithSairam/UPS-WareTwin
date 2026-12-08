@@ -91,11 +91,6 @@ export default function WarehouseMap() {
     if (a.workerId) pick({ type: 'worker', id: a.workerId })
   }
 
-  function newJobFor(boxId) {
-    localStorage.setItem('prefillBox', String(boxId))
-    window.location.hash = '#jobs'
-  }
-
   const hoverText = () => {
     if (!hover) return ''
     if (hover.kind === 'box') { const b = boxInfo(hover.id); return b ? `${b.label}, ${b.where}` : '' }
@@ -145,7 +140,6 @@ export default function WarehouseMap() {
           ) : (
             <>
               <p className="hint">Nothing is planned for this box.{done ? ` Last moved at ${clock(done.finishedAt)} by ${workerName(done.workerId)}, in ${mmss(done.actualSeconds)}.` : ''}</p>
-              <button className="btn" onClick={() => newJobFor(b.id)}>Create a job for this box</button>
             </>
           )}
         </>

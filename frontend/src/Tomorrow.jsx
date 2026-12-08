@@ -128,6 +128,7 @@ export default function Tomorrow() {
   const [res, setRes] = useState(null)
   const [planned, setPlanned] = useState('')
   const [detail, setDetail] = useState(false)
+  const [q, setQ] = useState('')
   const [board, setBoard] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -159,7 +160,6 @@ export default function Tomorrow() {
   const freeNow = board ? board.counts.unassigned : 0
   const smart = res?.smart, old = res?.old
   const plan = planFrom(board)
-
   return (
     <div>
       <div className="pagehead">
@@ -203,14 +203,17 @@ export default function Tomorrow() {
                       <li><b>{sumBoxes(plan.due, 'left')}</b><span>boxes in {plan.due.length} {plan.due.length === 1 ? 'order' : 'orders'} booked for tomorrow. Released from 06:30, one order every 25 minutes.</span></li>
                       <li className="stay"><b>{sumBoxes(plan.stay) + freeNow}</b><span>boxes stay in storage: {sumBoxes(plan.stay)} reserved for later days and {freeNow} free stock. They only take up shelf room.</span></li>
                     </ul>
-                    <table>
-                      <thead><tr><th>Order</th><th>Boxes</th><th>Truck</th><th /></tr></thead>
-                      <tbody>
-                        {[...plan.carry.map((o) => ({ o, tag: 'Left over' })), ...plan.due.map((o) => ({ o, tag: 'Due tomorrow' }))].map(({ o, tag }) => (
+                    <input className="ordsearch" type="search" placeholder="Search order, company or truck" value={q} onChange={(e) => setQ(e.target.value)} />
+                    <div className="ordscroll">
+                      <table>
+                        <thead><tr><th>Order</th><th>Boxes</th><th>Truck</th><th /></tr></thead>
+                        <tbody>
+                        {[...plan.carry.map((o) => ({ o, tag: 'Left over' })), ...plan.due.map((o) => ({ o, tag: 'Due tomorrow' }))].filter(({ o }) => !q.trim() || (o.orderRef + ' ' + (o.client || '') + ' ' + (o.truck || '')).toLowerCase().includes(q.trim().toLowerCase())).map(({ o, tag }) => (
                           <tr key={o.id}><td><b>{o.orderRef}</b><br /><span className="hint2"><Company name={o.client} /></span></td><td>{o.left.length}</td><td>{o.truck}</td><td><span className={'tag ' + (tag === 'Left over' ? 'st-on_break' : 'st-working')}>{tag}</span></td></tr>
                         ))}
                       </tbody>
-                    </table>
+                      </table>
+                    </div>
                   </div>
                 ) : (
                   <div className="card">
@@ -252,7 +255,7 @@ export default function Tomorrow() {
                     <Verdict smart={smart} old={old} />
                     <p className="hint">
                       "First free worker" gives each job to whoever is free. "Smart pick" thinks about urgency, speed and tiredness. Both play the same jobs.
-                      {rules && <> Tea is at {hhmm(rules.teaStartHour)} and lunch at {hhmm(rules.lunchStartHour)}. A tired worker is a little slower, {+(rules.fatiguePerPoint * 100).toFixed(2)}% for each tiredness point above {rules.fatigueFrom}. These are assumptions you can change in Settings.</>}
+                      {rules && <> Tea is at {hhmm(rules.teaStartHour)} and lunch at {hhmm(rules.lunchStartHour)}. A tired worker is a little slower, {+(rules.fatiguePerPoint * 100).toFixed(2)}% for each tiredness point above {rules.fatigueFrom}.  These are starting assumptions.</>}
                     </p>
                   </>
                 )}

@@ -45,7 +45,6 @@ function Art({ kind }) {
 const FIND = [
   ['home', 'Home', 'Today at a glance'],
   ['map', 'Map', 'See and click every box'],
-  ['jobs', 'Jobs', 'Give out work'],
   ['crew', 'Crew', 'Speed and tiredness'],
   ['tomorrow', 'Tomorrow', 'Rehearse the next day'],
 ]
@@ -81,7 +80,7 @@ export default function HelpPage() {
             <li key={p}><button onClick={() => go(p)}><b>{name}</b><span>{what}</span></button></li>
           ))}
         </ul>
-        <p className="hint">Tracker, Data and model, Setup and Settings are under Behind the scenes in the menu.</p>
+        <p className="hint">NFC stickers, Past data and Setup are under Behind the scenes in the menu.</p>
       </div>
 
       <div className="card">

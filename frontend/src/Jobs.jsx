@@ -220,7 +220,7 @@ export default function Jobs() {
             )}
             <p className="hint">
               Expected time comes from the prediction model once it has learned from past jobs (tagged "model").
-              Before that it is a simple rule: 90 seconds, plus 30 for each floor above the first, plus 20 for a heavy box. See Data and model.
+              Before that it is a simple rule: 90 seconds, plus 30 for each floor above the first, plus 20 for a heavy box.
             </p>
           </div>
         </>

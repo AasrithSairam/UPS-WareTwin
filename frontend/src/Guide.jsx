@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { GUIDES } from './guides'
 import { LiquidGlass } from './glass'
 
-const TITLES = { home: 'Home', orders: 'Orders', map: 'Map', jobs: 'Jobs', crew: 'Crew', tracker: 'Tracker', tomorrow: 'Tomorrow', demand: 'Demand watch', surge: 'Surge planner', model: 'Data and model', setup: 'Setup', settings: 'Settings' }
+const TITLES = { home: 'Home', orders: 'Orders', map: 'Map', crew: 'Crew', tomorrow: 'Tomorrow', demand: 'Demand watch', forecast: 'Order forecast', surge: 'Surge planner', setup: 'Setup' }
 
 export default function Guide({ page }) {
   const g = GUIDES[page]

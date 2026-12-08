@@ -3,6 +3,7 @@ import { api } from './api'
 import EntityTab from './EntityTab'
 import { loadLayout, rememberWarehouse, savedWarehouse } from './layout'
 import Guide from './Guide'
+import ResetDemo from './ResetDemo'
 
 const TABS = ['Floors', 'Shelves', 'Boxes', 'Trucks', 'Workers']
 const pad = (n) => String(n).padStart(4, '0')
@@ -76,6 +77,8 @@ export default function Setup() {
     <div>
       <h1>Setup</h1>
       <Guide page="setup" />
+
+      <ResetDemo />
 
       <div className="card">
         <h2>Warehouses</h2>

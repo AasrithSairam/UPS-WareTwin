@@ -2,17 +2,14 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { api, token } from './api'
 import Setup from './Setup'
-import Jobs from './Jobs'
 import Phone from './Phone'
 import Login from './Login'
 import WarehouseMap from './Map'
-import Tracker from './Tracker'
-import Model from './Model'
 import Crew from './Crew'
 import Surge from './Surge'
 import Demand from './Demand'
+import Forecast from './Forecast'
 import Tomorrow from './Tomorrow'
-import Settings from './Settings'
 import Dashboard from './Dashboard'
 import HelpPage from './HelpPage'
 import Orders from './Orders'
@@ -20,11 +17,11 @@ import Stock from './Stock'
 import PastData from './PastData'
 import Stickers from './Stickers'
 
-const PAGES = [['home', 'Home', Dashboard], ['orders', 'Orders', Orders], ['stock', 'Stock', Stock], ['past', 'Past data', PastData], ['stickers', 'NFC stickers', Stickers], ['map', 'Map', WarehouseMap], ['jobs', 'Jobs', Jobs], ['crew', 'Crew', Crew], ['tomorrow', 'Tomorrow', Tomorrow], ['demand', 'Demand watch', Demand], ['surge', 'Surge planner', Surge], ['tracker', 'Tracker', Tracker], ['model', 'Data and model', Model], ['setup', 'Setup', Setup], ['settings', 'Settings', Settings], ['help', 'How it works', HelpPage]]
+const PAGES = [['home', 'Home', Dashboard], ['orders', 'Orders', Orders], ['stock', 'Stock', Stock], ['past', 'Past data', PastData], ['stickers', 'NFC stickers', Stickers], ['map', 'Map', WarehouseMap], ['crew', 'Crew', Crew], ['tomorrow', 'Tomorrow', Tomorrow], ['demand', 'Demand watch', Demand], ['forecast', 'Order forecast', Forecast], ['surge', 'Surge planner', Surge], ['setup', 'Setup', Setup], ['help', 'How it works', HelpPage]]
 const NAV = [
   { group: 'Today', items: ['home', 'orders', 'stock', 'map', 'crew'] },
-  { group: 'Plan ahead', items: ['tomorrow', 'demand', 'surge'] },
-  { group: 'More', fold: true, items: ['jobs', 'stickers', 'past', 'tracker', 'model', 'setup', 'settings'] },
+  { group: 'Plan ahead', items: ['tomorrow', 'forecast', 'surge'] },
+  { group: 'More', fold: true, items: ['stickers', 'past', 'setup'] },
   { group: 'Help', items: ['help'] },
 ]
 const nameOf = (id) => PAGES.find((p) => p[0] === id)[1]

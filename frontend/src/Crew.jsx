@@ -173,7 +173,7 @@ export default function Crew() {
                     <li><b>Normal and low:</b> whoever has the least work so far today, counted at normal pace, among those free (or free within {rules.normalWaitSeconds / 60} minutes). The same job counts the same for everyone, so a fast worker is not given more just for being fast.</li>
                     <li>Nobody on a break is chosen. Nobody with drain {rules.tooTired} or more is chosen unless there is no one else.</li>
                   </ul>
-                  <p className="hint">These are starting assumptions. A manager can change them on the Settings screen.</p>
+                  <p className="hint">These are starting assumptions.</p>
                 </div>
               </div>
             </details>

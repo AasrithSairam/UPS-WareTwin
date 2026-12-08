@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { savedWarehouse } from './layout'
 import Guide from './Guide'
-import { REAL_SIGNALS, RESEARCHED_ON } from './signals'
 import { Count } from './glass'
 
 const CONF_TEXT = { HIGH: 'High confidence', MEDIUM: 'Medium confidence', LOW: 'Low confidence' }
@@ -29,6 +28,7 @@ function SignalCard({ s, today, onDelete, i }) {
     <article className={'card sigcard ' + tone} style={{ '--hue': hue, animationDelay: Math.min(i, 8) * 60 + 'ms' }}>
       <header>
         <span className="sigcat" style={{ background: hue }}>{s.category || 'All products'}</span>
+        {s.origin === 'LIVE' && <span className="siglive">Live</span>}
         <span className={'sigwhen ' + tone}>{label}</span>
       </header>
       <h3>{s.title}</h3>
@@ -60,7 +60,8 @@ export default function Demand() {
   const [signals, setSignals] = useState([])
   const [form, setForm] = useState({ kind: 'CALENDAR', title: '', category: '', startDate: '', endDate: '', liftLow: 10, liftHigh: 30, confidence: 'MEDIUM', note: '' })
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [live, setLive] = useState(null)
+  const [fetching, setFetching] = useState(false)
 
   async function load() {
     if (!wid) return
@@ -72,7 +73,14 @@ export default function Demand() {
   useEffect(() => { load() }, [])
   const tried = useRef(false)
   useEffect(() => {
-    if (fc && !tried.current && !signals.some((x) => x.origin === 'RESEARCH')) { tried.current = true; addExamples() }
+    if (!fc || tried.current) return
+    tried.current = true
+    ;(async () => {
+      const old = signals.filter((x) => x.origin === 'RESEARCH' || (!x.origin && LEGACY.includes(x.title)))
+      for (const x of old) { try { await api.remove('demand/signals', x.id) } catch {  } }
+      if (!signals.some((x) => x.origin === 'LIVE')) fetchLive()
+      else if (old.length) load()
+    })()
   }, [fc, signals])
 
   async function add(e) {
@@ -84,15 +92,14 @@ export default function Demand() {
       load()
     } catch (err) { setError(err.message) }
   }
-  async function addExamples() {
-    setError(''); setBusy(true)
+  async function fetchLive() {
+    setError(''); setFetching(true); setLive(null)
     try {
-      const old = signals.filter((x) => x.origin === 'RESEARCH' || (!x.origin && LEGACY.includes(x.title)))
-      for (const x of old) await api.remove('demand/signals', x.id)
-      for (const x of REAL_SIGNALS) await api.save('demand/signals', { ...x, warehouseId: wid, origin: 'RESEARCH' })
+      const r = await api.save(`demand/refresh?warehouseId=${wid}`, null)
+      setLive(r)
       await load()
-    } catch (err) { setError('Could not load the researched signals. ' + err.message) }
-    setBusy(false)
+    } catch (err) { setError('Could not read the internet. ' + err.message) }
+    setFetching(false)
   }
   async function remove(id) {
     await api.remove('demand/signals', id)
@@ -112,9 +119,18 @@ export default function Demand() {
   const catNames = cats.map((c) => c.category)
   const today = todayIso()
   const rank = (x) => (x.endDate < today ? 3 : x.startDate <= today ? 0 : dayDiff(x.startDate, today) <= 14 ? 1 : 2)
-  const sorted = [...signals].sort((a, b) => rank(a) - rank(b) || a.startDate.localeCompare(b.startDate))
-  const active = signals.filter((x) => rank(x) === 0)
-  const soon = signals.filter((x) => rank(x) === 1)
+  const BUILT_IN = ['GTA 6 has launched, so PS5 buying is up', 'Winter wedding season', 'Wedding gifts and new homes', 'Christmas and New Year gifting', 'Christmas and New Year clothing', 'Pongal: food and sweets', 'Pongal: new clothes', 'Republic Day online sales', 'Board exams and practicals approach', 'Northeast monsoon rain', 'Online orders keep growing']
+  const seenTitle = new Set()
+  const clean = signals.filter((x) => {
+    if (x.origin !== 'LIVE' && (BUILT_IN.includes(x.title) || x.origin === 'RESEARCH')) return false
+    const k = (x.title || '').trim().toLowerCase()
+    if (seenTitle.has(k)) return false
+    seenTitle.add(k)
+    return true
+  })
+  const sorted = [...clean].sort((a, b) => rank(a) - rank(b) || a.startDate.localeCompare(b.startDate))
+  const active = clean.filter((x) => rank(x) === 0)
+  const soon = clean.filter((x) => rank(x) === 1)
   const top = [...active, ...soon].sort((a, b) => b.liftHigh - a.liftHigh)[0]
 
   return (
@@ -129,17 +145,28 @@ export default function Demand() {
           <div className="sigintro">
             <div>
               <h2>What is pushing orders up</h2>
-              <p>Each card is a real reason for extra orders, with the date, a number from a report and a link to the source. Researched on {RESEARCHED_ON} for Chennai. The percentages are our guesses, so correct them with what you know. WareTwin does not read the internet by itself; this list is refreshed when it is researched again.</p>
+              <p>Press the button and WareTwin reads recent news headlines and India's public holiday calendar right now, then turns what it finds into the cards below. Every card shows the real headline or date and links to its source. The percentages are our assumptions, so correct them with what you know.</p>
             </div>
-            <button className="btn" disabled={busy} onClick={addExamples}>{busy ? 'Loading' : 'Reload researched signals'}</button>
+            <div className="sigbtns">
+              <button className="btn go" disabled={fetching} onClick={fetchLive}>{fetching ? 'Reading the internet' : 'Fetch from the internet now'}</button>
+            </div>
           </div>
+          {fetching && <div className="card livebox"><span className="spinner" /> Searching recent news about gadget sales, weddings, Pongal, Christmas, rain, exams and more, and reading the holiday calendar. This takes a few seconds.</div>}
+          {live && (
+            <div className={'card livebox ' + (live.online ? 'ok' : 'bad')}>
+              {live.online
+                ? <><b>Done at {live.when}.</b> Reached {live.reached} of {live.searches} news searches and found {live.holidaysFound} upcoming holidays. Added {live.added} signals.{live.added === 0 && ' Not enough recent news matched, so nothing was added.'}</>
+                : <><b>Nothing was read.</b> See the reason below. If it says nothing about the server, check the laptop's internet and try again.</>}
+              {live.problems?.length > 0 && <ul>{live.problems.slice(0, 4).map((x) => <li key={x}>{x}</li>)}</ul>}
+            </div>
+          )}
           <div className="sigstats">
-            <div className="stat"><span>Signals</span><b><Count value={signals.length} /></b></div>
+            <div className="stat"><span>Signals</span><b><Count value={clean.length} /></b></div>
             <div className="stat"><span>Active now</span><b><Count value={active.length} /></b></div>
             <div className="stat"><span>Starting within 14 days</span><b><Count value={soon.length} /></b></div>
             <div className="stat"><span>Biggest push</span><b style={{ fontSize: 18 }}>{top ? top.title : 'None'}</b></div>
           </div>
-          {signals.length === 0 ? <div className="card"><p className="empty">No signals yet. Press the button above to load the researched ones.</p></div> : (
+          {clean.length === 0 ? <div className="card"><p className="empty">No signals yet. Press the button above to read the internet.</p></div> : (
             <div className="siggrid">
               {sorted.map((s, i) => <SignalCard key={s.id} s={s} today={today} i={i} onDelete={remove} />)}
             </div>

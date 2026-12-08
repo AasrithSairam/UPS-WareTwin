@@ -13,7 +13,7 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/api/**")
-                        .allowedOriginPatterns("http://localhost:*", "http://192.168.*:*", "http://172.*:*", "http://10.*:*")
+                        .allowedOriginPatterns("http://localhost:*", "http://192.168.*:*", "http://172.*:*", "http://10.*:*", "https://*.vercel.app", "https://*.trycloudflare.com", "https://*.sslip.io")
                         .allowedMethods("GET", "POST", "PUT", "DELETE");
             }
         };

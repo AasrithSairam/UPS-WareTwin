@@ -1,4 +1,3 @@
-import { REAL_SIGNALS } from './frontend/src/signals.js'
 const API = process.env.WT_API || 'http://localhost:8080/api'
 const user = process.env.WT_USER, pass = process.env.WT_PASS
 if (!user || !pass) { console.error('Set WT_USER and WT_PASS first (use load-demo-data.bat).'); process.exit(1) }
@@ -201,11 +200,6 @@ async function main() {
     process.stdout.write('.')
   }
   console.log(`\nOrders: ${made} placed (10 for today, 30 for tomorrow, 16 for the days after). None is released yet.`)
-
-  const have = new Set((await call('GET', '/demand/signals?warehouseId=' + wh.id)).map((x) => x.title))
-  let added = 0
-  for (const x of REAL_SIGNALS) if (!have.has(x.title)) { await call('POST', '/demand/signals', { ...x, warehouseId: wh.id }); added++ }
-  console.log(`Demand watch: ${added} researched signals added.`)
 
   console.log('\nDone. Open http://localhost:5180')
   console.log('Past 30 days of history are rebuilt from today. Orders for today and tomorrow are ready; release them live, or place your own.')

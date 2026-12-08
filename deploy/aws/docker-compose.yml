@@ -1,0 +1,48 @@
+# WareTwin on one server: MySQL + Spring Boot backend + web server (Caddy) that serves the app and forwards /api.
+# Run from this folder:  docker compose up -d --build
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: waretwin
+      TZ: Asia/Kolkata
+    command: --default-time-zone=+05:30 --character-set-server=utf8mb4
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ../../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/waretwin?serverTimezone=Asia/Kolkata&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/aws/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddydata:/data
+
+volumes:
+  dbdata:
+  caddydata:

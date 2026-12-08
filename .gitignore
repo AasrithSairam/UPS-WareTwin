@@ -1,6 +1,7 @@
 .claude/
 data/
 docs/WareTwin_Blueprint.md
+_removed/
 *.log
 *.err
 ~$*

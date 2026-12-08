@@ -23,7 +23,8 @@ export default function Stickers() {
       .catch((e) => setError(e.message))
   }, [])
 
-  const url = (code) => `http://${ip}:${window.location.port || 5180}/tap/${code}`
+  const onLaptop = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  const url = (code) => (onLaptop ? `http://${ip}:${window.location.port || 5180}` : window.location.origin) + `/tap/${code}`
   async function copy(code) {
     try { await navigator.clipboard.writeText(url(code)); setCopied(code); setTimeout(() => setCopied(''), 1500) } catch {  }
   }

@@ -138,26 +138,27 @@ export default function Scenario() {
   function story() {
     const w = ran
     const lines = []
+    const add = (tag, text, tone = 'info') => lines.push({ tag, text, tone })
     const total = base.workers
     if (w.absent.length) {
       const names = layout.workers.filter((x) => w.absent.includes(x.id)).map((x) => first(x.name)).join(', ')
-      lines.push(`${names} ${w.absent.length === 1 ? 'is' : 'are'} on leave. ${res.workers} of ${total} workers are left, so each carries about ${Math.round(res.totalJobs / res.workers)} jobs instead of ${Math.round(base.totalJobs / total)}.`)
+      add('On leave', `${names} ${w.absent.length === 1 ? 'is' : 'are'} on leave. ${res.workers} of ${total} workers are left, so each carries about ${Math.round(res.totalJobs / res.workers)} jobs instead of ${Math.round(base.totalJobs / total)}.`, 'bad')
     }
-    if (w.temps) lines.push(`${say(w.temps, 'temporary worker joins', 'temporary workers join')} at average pace.`)
-    if (w.late.workerId) lines.push(`${first(layout.workers.find((x) => x.id === Number(w.late.workerId))?.name || 'A worker')} starts at ${String(w.late.hour).padStart(2, '0')}:00, so the morning orders wait for the others.`)
-    if (w.slow) lines.push(`Everyone is ${w.slow}% slower, so every job takes about ${w.slow}% longer.`)
+    if (w.temps) add('Extra hands', `${say(w.temps, 'temporary worker joins', 'temporary workers join')} at average pace.`, 'good')
+    if (w.late.workerId) add('Late start', `${first(layout.workers.find((x) => x.id === Number(w.late.workerId))?.name || 'A worker')} starts at ${String(w.late.hour).padStart(2, '0')}:00, so the morning orders wait for the others.`, 'warn')
+    if (w.slow) add('Slower crew', `Everyone is ${w.slow}% slower, so every job takes about ${w.slow}% longer.`, 'warn')
     if (w.truck.id) {
       const t = layout.trucks.find((x) => x.id === Number(w.truck.id))?.name || 'A truck'
-      lines.push(w.truck.mode === 'OUT' ? `${t} does not come. Its boxes go to the other trucks, which means different and often longer walks.` : `${t} arrives at ${String(w.truck.hour).padStart(2, '0')}:00. Its boxes cannot be loaded before that, so they pile up and are all done together afterwards.`)
+      add('Truck', w.truck.mode === 'OUT' ? `${t} does not come. Its boxes go to the other trucks, which means different and often longer walks.` : `${t} arrives at ${String(w.truck.hour).padStart(2, '0')}:00. Its boxes cannot be loaded before that, so they pile up and are all done together afterwards.`, 'warn')
     }
-    if (w.earlier) lines.push(`Orders arrive ${say(w.earlier, 'hour', 'hours')} earlier, so the morning queue is bigger.`)
-    if (Number(w.rush.jobs)) lines.push(`${w.rush.jobs} extra boxes${w.rush.client ? ' from ' + w.rush.client : ''} arrive around ${String(w.rush.hour).padStart(2, '0')}:00.`)
-    if (Number(w.rush2.jobs)) lines.push(`A second rush of ${w.rush2.jobs} boxes arrives around ${String(w.rush2.hour).padStart(2, '0')}:00.`)
-    if (w.move) lines.push(`${w.move}'s ${res.movedJobs} jobs go to another warehouse.`)
-    if (w.urgent.length) lines.push(`Urgent boxes go to ${layout.workers.filter((x) => w.urgent.includes(x.id)).map((x) => first(x.name)).join(', ')} first.`)
+    if (w.earlier) add('Orders earlier', `Orders arrive ${say(w.earlier, 'hour', 'hours')} earlier, so the morning queue is bigger.`, 'warn')
+    if (Number(w.rush.jobs)) add('Extra boxes', `${w.rush.jobs} extra boxes${w.rush.client ? ' from ' + w.rush.client : ''} arrive around ${String(w.rush.hour).padStart(2, '0')}:00.`, 'bad')
+    if (Number(w.rush2.jobs)) add('Second rush', `A second rush of ${w.rush2.jobs} boxes arrives around ${String(w.rush2.hour).padStart(2, '0')}:00.`, 'bad')
+    if (w.move) add('Moved away', `${w.move}'s ${res.movedJobs} jobs go to another warehouse.`, 'good')
+    if (w.urgent.length) add('Urgent first', `Urgent boxes go to ${layout.workers.filter((x) => w.urgent.includes(x.id)).map((x) => first(x.name)).join(', ')} first.`, 'info')
     const peak = Math.max(...sc.queue), peak0 = Math.max(...bs.queue)
-    if (peak !== peak0) lines.push(`At the worst hour (${String(res.hours[sc.queue.indexOf(peak)]).padStart(2, '0')}:00) ${peak} boxes wait for a free worker, compared with ${peak0} on a normal day.`)
-    if (sc.red > bs.red) lines.push(`${say(sc.red - bs.red, 'more worker ends', 'more workers end')} the day very tired, which slows them down further.`)
+    if (peak !== peak0) add('Busiest hour', `At the worst hour (${String(res.hours[sc.queue.indexOf(peak)]).padStart(2, '0')}:00) ${peak} boxes wait for a free worker, compared with ${peak0} on a normal day.`, peak > peak0 ? 'bad' : 'good')
+    if (sc.red > bs.red) add('Tiredness', `${say(sc.red - bs.red, 'more worker ends', 'more workers end')} the day very tired, which slows them down further.`, 'bad')
     return lines
   }
 
@@ -317,13 +318,24 @@ export default function Scenario() {
                 ? 'The change makes little difference. The day still ends close to a normal day, with no extra late jobs.'
                 : `The last box is done at ${hhmm(sc.finishHour)}, ${delay > 0 ? `${delay} minutes later than a normal day` : 'about the same time as a normal day'}, and ${say(sc.late, 'job is', 'jobs are')} late (${bs.late} on a normal day).`}
             </p>
+            <div className="advchips">
+              <span><b>{hhmm(sc.finishHour)}</b>last box done</span>
+              <span><b>{delay > 0 ? '+' + delay : delay}</b>minutes vs normal</span>
+              <span><b>{sc.late}</b>late jobs</span>
+              <span><b>{sc.red}</b>very tired workers</span>
+            </div>
           </div>
 
           <div className="card">
             <h2>2. How it is affected</h2>
-            <ul className="mix">
-              {story().map((l) => <li key={l}><span>{l}</span></li>)}
-            </ul>
+            <div className="storygrid">
+              {story().map((l) => (
+                <div key={l.tag + l.text} className={'storyitem ' + l.tone}>
+                  <span className="storytag">{l.tag}</span>
+                  <p>{l.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="card">
