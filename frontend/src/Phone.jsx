@@ -27,6 +27,7 @@ export default function Phone({ user, code, onLogout }) {
   const [me, setMe] = useState(null)
   const [now, setNow] = useState(Date.now())
   const [nfc, setNfc] = useState('idle')
+  const [manual, setManual] = useState(false)
   const sent = useRef(false)
   const lastRead = useRef({ code: '', at: 0 })
 
@@ -38,9 +39,9 @@ export default function Phone({ user, code, onLogout }) {
     } catch {  }
   }, [user.workerId])
 
-  const sendTap = useCallback(async (c) => {
+  const sendTap = useCallback(async (c, byButton = false) => {
     try {
-      const r = await api.save('tap', { nfcCode: c, workerId: user.workerId })
+      const r = await api.save('tap', { nfcCode: c, workerId: user.workerId, manual: byButton })
       setResult(r)
       if (r.ok) setTab('jobs')
       refresh()
@@ -56,7 +57,9 @@ export default function Phone({ user, code, onLogout }) {
     if (isWorker && code && !sent.current) { sent.current = true; sendTap(code) }
     else if (isWorker) refresh()
     const tick = setInterval(() => setNow(Date.now()), 1000)
-    const poll = setInterval(() => { if (isWorker) refresh() }, 5000)
+    const loadManual = () => api.list('manual-tap').then((r) => setManual(!!r.enabled)).catch(() => {})
+    loadManual()
+    const poll = setInterval(() => { if (isWorker) { refresh(); loadManual() } }, 5000)
     return () => { clearInterval(tick); clearInterval(poll) }
   }, [])
 
@@ -138,7 +141,7 @@ export default function Phone({ user, code, onLogout }) {
                     <li>Tap the truck sticker to stop the timer</li>
                   </ol>
                   {what(running) && <div className="hint">{what(running)}</div>}
-                  <button className="big" onClick={() => sendTap(truckOf(running)?.nfcCode)}>I am at the truck (tap)</button>
+                  {manual ? <button className="big" onClick={() => sendTap(truckOf(running)?.nfcCode, true)}>I am at the truck (tap)</button> : <div className="hint">Touch the truck sticker with your phone.</div>}
                 </div>
               )
             })()}
@@ -154,7 +157,7 @@ export default function Phone({ user, code, onLogout }) {
                   <li>Carry the box to {truckOf(next)?.name}</li>
                   <li>Tap the truck sticker</li>
                 </ol>
-                <button className="big" onClick={() => sendTap('BOXID-' + boxOf(next)?.id)}>I am at the shelf (start)</button>
+                {manual ? <button className="big" onClick={() => sendTap('BOXID-' + boxOf(next)?.id, true)}>I am at the shelf (start)</button> : <div className="hint">Touch the shelf sticker with your phone.</div>}
               </div>
             )}
 
@@ -185,16 +188,18 @@ export default function Phone({ user, code, onLogout }) {
               <div className="ring"><i /></div>
               <b>{nfc === 'on' ? 'Ready. Touch a sticker now.' : 'Reader is off'}</b>
               {nfc !== 'on' && <button className="big" onClick={startNfc}>Turn on the reader</button>}
-              {nfc === 'unsupported' && <small>This phone or browser cannot read stickers inside the app. Just touch the sticker: your phone opens WareTwin by itself. Or use the buttons below.</small>}
+              {nfc === 'unsupported' && <small>This phone or browser cannot read stickers inside the app. Just touch the sticker: your phone opens WareTwin by itself.{manual ? ' Or use the buttons below.' : ''}</small>}
               {nfc === 'error' && <small>The reader could not start. Check that NFC is on in phone settings, then try again.</small>}
             </div>
+            {manual && <>
             <h3 className="sec">No sticker? Use a button</h3>
-            <button className="big alt" disabled={!next || !!running || onBreak} onClick={() => sendTap('BOXID-' + boxOf(next)?.id)}>
+            <button className="big alt" disabled={!next || !!running || onBreak} onClick={() => sendTap('BOXID-' + boxOf(next)?.id, true)}>
               At the shelf: start my next job{next && !running ? ' (' + boxOf(next)?.label + ')' : ''}
             </button>
-            <button className="big alt" disabled={!running} onClick={() => sendTap(truckOf(running)?.nfcCode)}>
+            <button className="big alt" disabled={!running} onClick={() => sendTap(truckOf(running)?.nfcCode, true)}>
               At the truck: finish my job{running ? ' (' + truckOf(running)?.name + ')' : ''}
             </button>
+            </>}
           </section>
         )}
 

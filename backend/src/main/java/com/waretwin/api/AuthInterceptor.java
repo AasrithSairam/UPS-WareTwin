@@ -15,7 +15,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
     private static final Set<String> PUBLIC = Set.of("/api/health", "/api/auth/status", "/api/auth/login", "/api/auth/first-manager");
-    private static final Set<String> WORKER_READ = Set.of("/api/boxes", "/api/trucks", "/api/jobs", "/api/auth/me", "/api/crew/me");
+    private static final Set<String> WORKER_READ = Set.of("/api/boxes", "/api/trucks", "/api/jobs", "/api/auth/me", "/api/crew/me", "/api/manual-tap");
     private static final Set<String> WORKER_WRITE = Set.of("/api/tap", "/api/auth/logout", "/api/breaks/end");
 
     private final AuthTokenRepo tokens;

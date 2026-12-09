@@ -46,7 +46,7 @@ public class SettingsController {
     @PostMapping("/reset")
     public List<Map<String, Object>> reset() {
         Rules.resetAll();
-        repo.deleteAll();
+        for (Setting s : repo.findAll()) if (!ManualTapController.KEY.equals(s.name)) repo.deleteById(s.name);
         return Rules.describe();
     }
 }

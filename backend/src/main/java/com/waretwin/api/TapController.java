@@ -49,12 +49,12 @@ public class TapController {
         this.workers = workers;
     }
 
-    public record TapRequest(String nfcCode, Long workerId) {}
+    public record TapRequest(String nfcCode, Long workerId, Boolean manual) {}
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> tap(@RequestBody TapRequest body, jakarta.servlet.http.HttpServletRequest http) {
         com.waretwin.model.AppUser me = (com.waretwin.model.AppUser) http.getAttribute("authUser");
-        TapRequest req = me != null && "WORKER".equals(me.role) ? new TapRequest(body.nfcCode(), me.workerId) : body;
+        TapRequest req = me != null && "WORKER".equals(me.role) ? new TapRequest(body.nfcCode(), me.workerId, body.manual()) : body;
         if (req.nfcCode() == null || req.workerId() == null) {
             return fail("Missing tap code or worker.");
         }
@@ -63,6 +63,9 @@ public class TapController {
             return fail("Unknown worker. Please choose your name again.");
         }
         String code = req.nfcCode().trim().toUpperCase();
+        if ((Boolean.TRUE.equals(req.manual()) || code.startsWith("BOXID-")) && !ManualTapController.isOn()) {
+            return fail("Tap buttons are turned off by your manager. Touch the sticker with your phone.");
+        }
         if (breaks.findFirstByWorkerIdAndEndedAtIsNull(worker.id).isPresent()) {
             return fail("You are on a break. End your break first.");
         }

@@ -4,6 +4,7 @@ import EntityTab from './EntityTab'
 import { loadLayout, rememberWarehouse, savedWarehouse } from './layout'
 import Guide from './Guide'
 import ResetDemo from './ResetDemo'
+import ManualTap from './ManualTap'
 
 const TABS = ['Floors', 'Shelves', 'Boxes', 'Trucks', 'Workers']
 const pad = (n) => String(n).padStart(4, '0')
@@ -79,6 +80,7 @@ export default function Setup() {
       <Guide page="setup" />
 
       <ResetDemo />
+      <ManualTap />
 
       <div className="card">
         <h2>Warehouses</h2>
