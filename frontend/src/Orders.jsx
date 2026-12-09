@@ -64,7 +64,8 @@ function TapLinks({ o, tags }) {
     return m ? { code: `${m[2]}${m[1]}-${m[3]}`.toUpperCase(), label: b.label, where: b.where } : null
   }).filter(Boolean)
   const truckCode = tags?.trucks.get(o.truck)
-  const url = (code) => `http://${tags.ip}:${window.location.port || 5180}/tap/${code}`
+  const onLaptop = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  const url = (code) => (onLaptop ? `http://${tags.ip}:${window.location.port || 5180}` : window.location.origin) + `/tap/${code}`
   async function copy(code) {
     try { await navigator.clipboard.writeText(url(code)); setCopied(code); setTimeout(() => setCopied(''), 1500) } catch {  }
   }

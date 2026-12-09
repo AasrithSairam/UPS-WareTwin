@@ -52,7 +52,7 @@ export default function Stickers() {
         <li>Install an app that writes NFC tags, such as NFC Tools, on your phone.</li>
         <li>Choose Write, then Add a record, then URL. Paste an address from below and hold the sticker to the back of the phone.</li>
         <li>Stick the rack stickers on their bays and the truck stickers at the truck bay.</li>
-        <li>The phone must be on the same Wi-Fi as this laptop. The address uses {ip || 'the laptop address'}.</li>
+        <li>{onLaptop ? <>The phone must be on the same Wi-Fi as this laptop. The address uses {ip || 'the laptop address'}.</> : <>These links use this website address, so the stickers work on any phone with internet.</>}</li>
       </ol>
       {data && (
         <div className="stk2">

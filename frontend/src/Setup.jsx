@@ -72,7 +72,8 @@ export default function Setup() {
   const shelfOptions = data.shelves.map((s) => ({ value: s.id, label: shelfName(s.id) }))
   const floorOptions = data.floors.map((f) => ({ value: f.id, label: 'Floor ' + f.number }))
   const reload = () => loadData()
-  const stickerLink = (code) => `http://${ip}:${window.location.port}/tap/${code}`
+  const onLaptop = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  const stickerLink = (code) => (onLaptop ? `http://${ip}:${window.location.port || 5180}` : window.location.origin) + `/tap/${code}`
 
   return (
     <div>
